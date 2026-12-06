@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Student Management</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px;
+            background: #101827;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            color: #facc15;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 5px solid #facc15;
+        }
+
+        button {
+            display: block;
+            margin: 20px auto;
+            padding: 12px 25px;
+            background: #facc15;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #status {
+            text-align: center;
+            color: #86efac;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AWS Student Management</h1>
+        <p id="status">Connecting to backend...</p>
+        <button onclick="loadStudents()">Load Students</button>
+        <div id="students"></div>
+    </div>
+    
+</body>
+<script>
+    async function loadStudents(){
+        const status = document.getElementById('status')
+        const container = document.getElementById("students")
+
+        status.textContent = "Loading Students..."
+        container.innerHTML = ""
+
+        try{
+            const response = await fetch('/api/students')
+            if(!response.ok){
+                throw new Error("Backend request failed")
+            }
+            const students = await response.json()
+            status.textContent = "Connected successfully."
+
+            students.forEach(student => {
+                const card = document.createElement("div")
+                card.className = "card"
+
+                const name = document.createElement("h2")
+                name.textContent = student.name
+                card.appendChild(name)
+
+                const course = document.createElement("p")
+                course.textContent = "Course: " + student.course
+                card.appendChild(course)
+
+                const age = document.createElement("p")
+                age.textContent = "Age: " + student.age
+                card.appendChild(age)
+
+                container.appendChild(card)
+            })
+        }catch(error){
+            status.textContent = "Backend connection failed: " + error.message
+        }
+
+    }
+    loadStudents()
+</script>
+</html>
