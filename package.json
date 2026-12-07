@@ -1,12 +1,14 @@
+
 {
-    "name": "aws-express-frontend",
-    "version": "1.0.0",
-    "description": "Express frontend for AWS deployment assignment",
-    "main": "server.js",
-    "scripts": {
-        "start": "node server.js"
-    },
-    "dependencies": {
-        "express": "^5.1.0"
-    }
+  "name": "jenkins-express-frontend",
+  "version": "1.0.0",
+  "description": "Express frontend for Jenkins CI/CD assignment",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
 }

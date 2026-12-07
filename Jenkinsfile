@@ -2,76 +2,56 @@
 pipeline {
     agent any
 
-    triggers {
-        githubPush()
-    }
-
     options {
         timestamps()
-        skipDefaultCheckout(true)
-    }
-
-    environment {
-        DEPLOY_DIR = '/opt/apps/express_app'
-        SERVICE_NAME = 'express-app'
     }
 
     stages {
 
-        stage('Checkout Code') {
+        stage('Checkout') {
             steps {
                 checkout scm
             }
         }
 
-        stage('Install Node Dependencies') {
+        stage('Install Dependencies') {
             steps {
                 sh '''
-                    node --version
-                    npm --version
-                    npm install --omit=dev
+                    npm install
                 '''
             }
         }
 
-        stage('Test Express Application') {
+        stage('Unit and Integration Tests') {
             steps {
                 sh '''
-                    node --check server.js
-                    test -f package.json
-                    test -f server.js
+                    npm test
                 '''
             }
         }
 
-        stage('Deploy Express Application') {
+        stage('Deploy Express') {
             steps {
                 sh '''
                     rsync -a --delete \
                       --exclude='.git' \
                       --exclude='node_modules' \
-                      ./ "$DEPLOY_DIR/"
+                      ./ /opt/apps/express_app/
 
-                    cd "$DEPLOY_DIR"
+                    cd /opt/apps/express_app
                     npm install --omit=dev
 
-                    sudo -n /usr/bin/systemctl restart "$SERVICE_NAME"
+                    sudo -n /usr/bin/systemctl restart express-app
                 '''
             }
         }
 
-        stage('Verify Express Deployment') {
+        stage('Health Check') {
             steps {
                 sh '''
-                    for i in $(seq 1 15); do
-                        if curl -fsS http://127.0.0.1:3000/health; then
-                            exit 0
-                        fi
-                        sleep 2
-                    done
-
-                    echo "Express health check failed"
-                    exit 1
+                    sleep 3
+                    curl --fail http://127.0.0.1:3000/health
+                    curl --fail http://127.0.0.1:3000/api/students
                 '''
             }
         }
@@ -79,11 +59,11 @@ pipeline {
 
     post {
         success {
-            echo 'Express application deployed successfully!'
+            echo 'Express deployment successful!'
         }
 
         failure {
-            echo 'Express deployment failed. Check the console output.'
+            echo 'Express deployment failed!'
         }
     }
 }
